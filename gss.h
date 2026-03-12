@@ -1,5 +1,13 @@
 #if defined(OSX_HAS_GSS_FRAMEWORK)
 #include <GSS/gssapi.h>
+#if defined(__has_include)
+#if __has_include(<GSS/gssapi_ext.h>)
+#include <GSS/gssapi_ext.h>
+#endif
+#if __has_include(<GSS/gssapi_krb5.h>)
+#include <GSS/gssapi_krb5.h>
+#endif
+#endif
 #define IS_HEIMDAL 1
 
 #else
@@ -24,7 +32,21 @@
 // checks for those here..
 #if IS_HEIMDAL == 0
 // load MIT extensions if not on Heimdal
+#if defined(__has_include)
+#if __has_include(<gssapi/gssapi_ext.h>)
 #include <gssapi/gssapi_ext.h>
+#elif __has_include(<GSS/gssapi_ext.h>)
+#include <GSS/gssapi_ext.h>
+#endif
+#if __has_include(<gssapi/gssapi_krb5.h>)
+#include <gssapi/gssapi_krb5.h>
+#elif __has_include(<GSS/gssapi_krb5.h>)
+#include <GSS/gssapi_krb5.h>
+#endif
+#else
+#include <gssapi/gssapi_ext.h>
+#include <gssapi/gssapi_krb5.h>
+#endif
 #endif
 
 #endif
