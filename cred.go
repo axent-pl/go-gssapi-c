@@ -237,8 +237,11 @@ func (c *Credential) Add(name g.GssName, mech g.GssMech, usage g.CredUsage, init
 }
 
 func (c *Credential) AquireImpersonateName(name g.GssName, mechs []g.GssMech, usage g.CredUsage, lifetime g.GssLifetime) (g.Credential, error) {
-	cOidSet, pinner := gssOidSetFromOids(mechsToOids(mechs), nil)
-	defer pinner.Unpin()
+	cOidSet, err := newOidSet(mechsToOids(mechs))
+	if err != nil {
+		return nil, err
+	}
+	defer cOidSet.Release() //nolint:errcheck
 
 	var cGssName C.gss_name_t = C.GSS_C_NO_NAME
 	if name != nil {
@@ -257,7 +260,7 @@ func (c *Credential) AquireImpersonateName(name g.GssName, mechs []g.GssMech, us
 		c.id,
 		cGssName,
 		gssLifetimeToSeconds(&lifetime),
-		cOidSet,
+		cOidSet.oidSet,
 		C.int(usage),
 		&cCredID,
 		nil,
